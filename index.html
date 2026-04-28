@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bengaluru Real Estate Price Predictor</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Bengaluru property estimator</p>
+          <h1>Future-ready land intelligence for Bengaluru</h1>
+          <p class="lede">
+            A premium decision cockpit for site, land and home pricing. It blends locality bands,
+            guidance value, construction cost, metro access, job corridors and micro-area signals
+            into a present price, fair offer and future projection.
+          </p>
+          <div class="hero-stats" aria-label="Estimator coverage">
+            <div><strong id="marketCount">60+</strong><span>micro-markets</span></div>
+            <div><strong>9</strong><span>manual signals</span></div>
+            <div><strong>15y</strong><span>projection range</span></div>
+          </div>
+        </div>
+        <div class="hero-meter" aria-label="Market signal summary">
+          <span>Live market signal</span>
+          <strong id="heroSignal">Balanced</strong>
+          <div class="meter-track"><div id="heroMeter" class="meter-fill"></div></div>
+          <small id="heroSubSignal">Score updates with every input</small>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <form class="panel controls" id="priceForm">
+          <div class="panel-head">
+            <h2>Property details</h2>
+            <button class="ghost-button" type="button" id="resetButton">Reset</button>
+          </div>
+
+          <label>
+            Locality
+            <select id="locality"></select>
+            <small class="field-help">Choose the closest market. Use the manual field for village, road or project-level detail.</small>
+          </label>
+
+          <label>
+            Manual locality or micro-area
+            <input id="manualArea" placeholder="Example: near Kadubeesanahalli metro, 80 ft road" />
+            <small class="field-help">Words like near metro, main road, corner, B khata, village, lake buffer adjust the model.</small>
+          </label>
+
+          <fieldset class="survey-box">
+            <legend>Survey number intelligence</legend>
+            <div class="grid-two">
+              <label>
+                Survey number
+                <input id="surveyNumber" placeholder="Example: 42/3B" />
+              </label>
+              <label>
+                Village / ward
+                <input id="villageName" placeholder="Example: Gokare" />
+              </label>
+            </div>
+            <div class="grid-two">
+              <label>
+                Hobli / taluk
+                <input id="hobliName" placeholder="Example: Devanahalli" />
+              </label>
+              <label>
+                Record status
+                <select id="recordStatus">
+                  <option value="1" selected>Verified EC / RTC / khata</option>
+                  <option value="0.97">Partially verified</option>
+                  <option value="0.9">Not verified yet</option>
+                  <option value="0.82">Dispute / mismatch risk</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Approval / land use
+              <select id="approvalStatus">
+                <option value="1.05">A-khata / BDA / BIAAPA / approved layout</option>
+                <option value="1" selected>Converted residential land</option>
+                <option value="0.92">DC converted, layout approval pending</option>
+                <option value="0.8">Agriculture / green-zone / conversion needed</option>
+              </select>
+            </label>
+            <small class="field-help">For exact legal valuation, verify survey number in official Bhoomi/Kaveri/BBMP records before paying advance.</small>
+          </fieldset>
+
+          <div class="segmented" role="group" aria-label="Property type">
+            <input id="typeAgri" name="propertyType" value="agriculture" type="radio" />
+            <label for="typeAgri">Agriculture</label>
+            <input id="typePlot" name="propertyType" value="plot" type="radio" checked />
+            <label for="typePlot">Plot / site</label>
+            <input id="typeHome" name="propertyType" value="home" type="radio" />
+            <label for="typeHome">Home</label>
+          </div>
+
+          <div class="grid-two">
+            <label>
+              Land / plot area
+              <span class="input-unit">
+                <input id="plotSize" type="number" min="100" value="1200" />
+                <small>sq ft</small>
+              </span>
+            </label>
+            <label>
+              Road width
+              <select id="roadWidth">
+                <option value="0.96">Below 20 ft</option>
+                <option value="1" selected>20-30 ft</option>
+                <option value="1.04">30-40 ft</option>
+                <option value="1.09">40 ft+</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            Current quote override
+            <span class="input-unit">
+              <input id="manualRate" type="number" min="0" placeholder="Optional broker/company rate" />
+              <small>Rs/sq ft</small>
+            </span>
+            <small class="field-help">If you have a live quote from Housing, Magicbricks, 99acres, builder or broker, enter it here.</small>
+          </label>
+
+          <label class="check-row live-toggle">
+            <input id="useLiveRate" type="checkbox" checked />
+            Use fetched company rate when available
+          </label>
+
+          <fieldset>
+            <legend>Document subscription</legend>
+            <label>
+              Verification plan
+              <select id="documentPlan">
+                <option value="starter">Starter checklist</option>
+                <option value="pro" selected>Pro buyer pack</option>
+                <option value="premium">Premium legal desk</option>
+              </select>
+            </label>
+            <div class="doc-options">
+              <label class="check-row"><input id="docEc" type="checkbox" checked /> Encumbrance certificate</label>
+              <label class="check-row"><input id="docRtc" type="checkbox" checked /> RTC / pahani / mutation</label>
+              <label class="check-row"><input id="docKhata" type="checkbox" checked /> Khata and tax receipt</label>
+              <label class="check-row"><input id="docRera" type="checkbox" /> RERA / project approval</label>
+            </div>
+          </fieldset>
+
+          <div class="home-only" id="homeFields">
+            <div class="grid-two">
+              <label>
+                Floors
+                <input id="floors" type="number" min="1" max="8" value="2" />
+              </label>
+              <label>
+                Built-up per floor
+                <span class="input-unit">
+                  <input id="builtUp" type="number" min="100" value="900" />
+                  <small>sq ft</small>
+                </span>
+              </label>
+            </div>
+            <div class="grid-two">
+              <label>
+                Construction quality
+                <select id="quality">
+                  <option value="economy">Economy</option>
+                  <option value="standard" selected>Standard</option>
+                  <option value="premium">Premium</option>
+                </select>
+              </label>
+              <label>
+                Building age
+                <select id="age">
+                  <option value="1.04">New / under 3 years</option>
+                  <option value="1" selected>3-10 years</option>
+                  <option value="0.92">10-20 years</option>
+                  <option value="0.82">20+ years</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Location advantages</legend>
+            <label class="check-row">
+              <input id="metro" type="checkbox" checked />
+              Metro within practical reach
+            </label>
+            <label class="check-row">
+              <input id="techHub" type="checkbox" checked />
+              Strong IT / job hub demand
+            </label>
+            <label class="check-row">
+              <input id="schools" type="checkbox" />
+              Good schools, hospitals and retail nearby
+            </label>
+            <label class="check-row">
+              <input id="legalRisk" type="checkbox" />
+              Legal / approval / khata risk
+            </label>
+          </fieldset>
+
+          <div class="grid-two">
+            <label>
+              Price confidence
+              <select id="confidence">
+                <option value="0.93">Distress / urgent sale</option>
+                <option value="1" selected>Normal market</option>
+                <option value="1.07">Seller premium</option>
+              </select>
+            </label>
+            <label>
+              Future period
+              <span class="input-unit">
+                <input id="years" type="number" min="1" max="15" value="5" />
+                <small>years</small>
+              </span>
+            </label>
+          </div>
+        </form>
+
+        <section class="results">
+          <div class="panel live-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Live market intelligence</h2>
+                <p class="microcopy" id="liveStatus">Checking public listing and news sources...</p>
+              </div>
+              <div class="button-row">
+                <button class="ghost-button glow-button" type="button" id="refreshLive">Fetch now</button>
+                <button class="ghost-button" type="button" id="downloadPdf">Download PDF</button>
+              </div>
+            </div>
+            <div class="live-grid">
+              <div>
+                <span>Fetched market rate</span>
+                <strong id="liveRate">Waiting</strong>
+                <small id="liveRateNote">Uses company pages when the local server is running</small>
+              </div>
+              <div>
+                <span>Source confidence</span>
+                <strong id="liveConfidence">Pending</strong>
+                <small id="liveStamp">Auto refreshes by area/type</small>
+              </div>
+              <div>
+                <span>Current projects</span>
+                <strong id="projectCount">0</strong>
+                <small>Infrastructure and developer momentum signals</small>
+              </div>
+            </div>
+            <div class="source-dock" id="sourceDock"></div>
+            <div class="news-grid" id="newsGrid"></div>
+          </div>
+
+          <div class="market-strip">
+            <div>
+              <span>Premium index</span>
+              <strong id="premiumIndex">0</strong>
+            </div>
+            <div>
+              <span>Liquidity signal</span>
+              <strong id="liquidityScore">Medium</strong>
+            </div>
+            <div>
+              <span>Negotiation window</span>
+              <strong id="negotiationBand">Rs. 0</strong>
+            </div>
+            <div>
+              <span>Projected upside</span>
+              <strong id="futureUpside">Rs. 0</strong>
+            </div>
+          </div>
+
+          <div class="panel chart-panel">
+            <div class="panel-head">
+              <h2>Premium graphs</h2>
+              <span class="badge muted">PDF ready</span>
+            </div>
+            <div class="chart-grid">
+              <div class="chart-card">
+                <span>Future value curve</span>
+                <div id="projectionChart" class="svg-chart"></div>
+              </div>
+              <div class="chart-card">
+                <span>Confidence compass</span>
+                <div id="confidenceChart" class="svg-chart compact-chart"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-grid">
+            <article class="result-card main-card">
+              <span>Present estimated value</span>
+              <strong id="presentValue">Rs. 0</strong>
+              <small id="presentRange">Range unavailable</small>
+            </article>
+            <article class="result-card">
+              <span>Fair offer today</span>
+              <strong id="fairOffer">Rs. 0</strong>
+              <small>Buyer-side negotiation target</small>
+            </article>
+            <article class="result-card">
+              <span>Future estimate</span>
+              <strong id="futureValue">Rs. 0</strong>
+              <small id="futureNote">Projection</small>
+            </article>
+            <article class="result-card">
+              <span>Market source baseline</span>
+              <strong id="guidanceValue">Rs. 0</strong>
+              <small id="sourceBaseline">Current public listing band</small>
+            </article>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Valuation engine</h2>
+              <span id="riskBadge" class="badge">Medium confidence</span>
+            </div>
+            <div class="bar-chart" id="barChart" aria-label="Price components"></div>
+            <div class="details-grid">
+              <div>
+                <span>Base market rate</span>
+                <strong id="baseRate">Rs. 0 / sq ft</strong>
+              </div>
+              <div>
+                <span>Adjusted land rate</span>
+                <strong id="adjustedRate">Rs. 0 / sq ft</strong>
+              </div>
+              <div>
+                <span>Growth assumption</span>
+                <strong id="growthRate">0% yearly</strong>
+              </div>
+              <div>
+                <span>Infrastructure score</span>
+                <strong id="infraScore">0 / 100</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel scenario-panel">
+            <div class="panel-head">
+              <h2>Future scenarios</h2>
+              <span class="badge muted">Risk adjusted</span>
+            </div>
+            <div class="scenario-grid" id="scenarioGrid"></div>
+          </div>
+
+          <div class="panel radar-panel">
+            <div class="panel-head">
+              <h2>Infrastructure radar</h2>
+              <span class="badge muted">Area specific</span>
+            </div>
+            <div class="radar-grid" id="radarGrid"></div>
+          </div>
+
+          <div class="panel document-panel">
+            <div class="panel-head">
+              <h2>Document subscription</h2>
+              <span id="documentBadge" class="badge">Pro buyer pack</span>
+            </div>
+            <div class="doc-grid" id="documentGrid"></div>
+          </div>
+
+          <div class="panel intelligence-panel">
+            <div class="panel-head">
+              <h2>Locality intelligence</h2>
+              <span id="zoneBadge" class="badge muted">Zone</span>
+            </div>
+            <p id="localityStory" class="story"></p>
+            <div class="signal-list" id="signalList"></div>
+          </div>
+
+          <div class="panel caution">
+            <h2>Use before paying advance</h2>
+            <p>
+              This is a decision-support estimate, not a certified valuation. Before paying token
+          money, verify the exact survey/site number, latest Kaveri guidance value, khata,
+              conversion order, encumbrance certificate, RERA status where applicable and recent
+              nearby transaction prices.
+            </p>
+          </div>
+        </section>
+      </section>
+
+      <section class="sources">
+        <h2>Data basis</h2>
+        <p>
+          Seed ranges are calibrated from public 2025-26 Bengaluru market and guidance-value
+          references including OneCity Property, Ghar.tv, The New Indian Express, Ghar Ka Budget,
+          Housing.com current listing pages, Magicbricks listing summaries, Prestige Evergreen
+          public locality tables and Times of India infrastructure coverage. Current Devanahalli
+          plotted-land checks include Housing.com project listings around Rs. 1.6k-8.6k/sq ft,
+          Magicbricks plot listing summaries and airport-corridor reports showing agricultural/raw
+          land materially below branded plotted communities.
+          Edit the locality table in <code>app.js</code> when you have broker quotes or registered
+          sale data for a specific street.
+        </p>
+      </section>
+
+      <footer class="signature">
+        <strong>Adavesh Adavimath</strong>
+      </footer>
+
+      <section id="printReport" class="print-report" aria-hidden="true"></section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
